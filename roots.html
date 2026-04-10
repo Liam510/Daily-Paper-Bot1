@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>概念索引 - 高级氧化效果评价工坊</title>
+  <meta name="description" content="搜索和浏览高级氧化效果评价的16个核心概念">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://oxidation-workshop.vercel.app/roots.html">
+  <meta property="og:title" content="概念索引 - 高级氧化效果评价工坊">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oxidation-workshop.vercel.app/roots.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="氧化效果评价">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">⚗️ 氧化效果评价</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link active">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="page-header">
+      <h1 class="page-title">概念索引</h1>
+      <p class="page-subtitle">共 <span id="totalCount">16</span> 个核心概念</p>
+    </div>
+
+    <div class="search-filter">
+      <input type="text" class="search-input" id="searchInput" placeholder="搜索概念名称或含义..." oninput="searchRoots(this.value)">
+      <select class="filter-select" id="filterSelect" onchange="filterByOrigin(this.value)">
+        <option value="all">全部分类</option>
+      </select>
+    </div>
+
+    <div class="card-grid" id="rootsGrid">
+      <!-- Dynamically generated -->
+    </div>
+  </div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    // Populate filter options
+    var origins = [];
+    WordRoots.forEach(function(root) {
+      if (origins.indexOf(root.origin) === -1) origins.push(root.origin);
+    });
+    var filterSelect = document.getElementById('filterSelect');
+    origins.forEach(function(origin) {
+      var opt = document.createElement('option');
+      opt.value = origin;
+      opt.textContent = origin;
+      filterSelect.appendChild(opt);
+    });
+
+    document.getElementById('totalCount').textContent = WordRoots.length;
+
+    function renderRoots(roots) {
+      var container = document.getElementById('rootsGrid');
+      container.innerHTML = '';
+
+      var progress = StorageManager.getProgress();
+      var masteredSet = {};
+      progress.masteredRoots.forEach(function(id) { masteredSet[id] = true; });
+
+      roots.forEach(function(root) {
+        var card = document.createElement('div');
+        card.className = 'root-card' + (masteredSet[root.id] ? ' mastered' : '');
+        card.onclick = function() { viewDetail(root.id); };
+
+        var nameDiv = document.createElement('div');
+        nameDiv.className = 'root-card-name';
+        nameDiv.textContent = root.root;
+
+        var meaningDiv = document.createElement('div');
+        meaningDiv.className = 'root-card-meaning';
+        meaningDiv.textContent = root.meaning;
+
+        var footerDiv = document.createElement('div');
+        footerDiv.className = 'root-card-footer';
+
+        var originSpan = document.createElement('span');
+        originSpan.className = 'root-origin';
+        originSpan.textContent = root.origin;
+
+        footerDiv.appendChild(originSpan);
+
+        if (masteredSet[root.id]) {
+          var badge = document.createElement('span');
+          badge.className = 'mastered-badge';
+          badge.textContent = '✓ 已掌握';
+          footerDiv.appendChild(badge);
+        }
+
+        card.appendChild(nameDiv);
+        card.appendChild(meaningDiv);
+        card.appendChild(footerDiv);
+        container.appendChild(card);
+      });
+    }
+
+    function searchRoots(query) {
+      if (!query || query.trim() === '') {
+        filterByOrigin(document.getElementById('filterSelect').value);
+        return;
+      }
+      var q = query.toLowerCase();
+      var filtered = WordRoots.filter(function(root) {
+        return root.root.toLowerCase().indexOf(q) !== -1 ||
+               root.meaning.toLowerCase().indexOf(q) !== -1 ||
+               root.description.toLowerCase().indexOf(q) !== -1;
+      });
+      renderRoots(filtered);
+    }
+
+    function filterByOrigin(origin) {
+      if (origin === 'all') {
+        renderRoots(WordRoots);
+      } else {
+        var filtered = WordRoots.filter(function(root) { return root.origin === origin; });
+        renderRoots(filtered);
+      }
+    }
+
+    function viewDetail(id) {
+      var index = -1;
+      for (var i = 0; i < WordRoots.length; i++) {
+        if (WordRoots[i].id === id) { index = i; break; }
+      }
+      if (index !== -1) {
+        StorageManager.updateProgress(index);
+        window.location.href = 'root-detail.html?id=' + id;
+      }
+    }
+
+    renderRoots(WordRoots);
+  </script>
+</body>
+</html>

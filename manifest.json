@@ -1,0 +1,24 @@
+{
+  "name": "高级氧化效果评价工坊",
+  "short_name": "氧化效果",
+  "description": "从电化学本质理解腐蚀，用16个核心概念系统掌握金属腐蚀与氧化效果评价方法",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FBBF24",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["education", "science"],
+  "lang": "zh-CN"
+}

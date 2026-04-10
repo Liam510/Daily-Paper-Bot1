@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习 - 高级氧化效果评价工坊</title>
+  <meta name="description" content="渐进式学习高级氧化效果评价16个核心概念，从基础理论到工程应用">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://oxidation-workshop.vercel.app/learn.html">
+  <meta property="og:title" content="学习 - 高级氧化效果评价工坊">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oxidation-workshop.vercel.app/learn.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="氧化效果评价">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">⚗️ 氧化效果评价</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link active">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="learn-container">
+    <div class="learn-progress">
+      <span id="progressText">1 / 16</span>
+      <div class="learn-progress-bar">
+        <div class="learn-progress-fill" id="progressFill" style="width:6.25%"></div>
+      </div>
+    </div>
+
+    <div class="learn-nav">
+      <button class="btn btn-secondary" id="prevBtn" onclick="prevRoot()">← 上一个</button>
+      <button class="btn btn-primary" id="masterBtn" onclick="toggleMaster()">标记已掌握</button>
+      <button class="btn btn-secondary" id="nextBtn" onclick="nextRoot()">下一个 →</button>
+    </div>
+
+    <div class="learn-content">
+      <h1 class="learn-root-name" id="rootName">-</h1>
+      <p class="learn-root-meaning" id="rootMeaning">-</p>
+
+      <div class="root-card-footer" style="margin-bottom:var(--space-lg);">
+        <span class="root-origin" id="rootOrigin">-</span>
+        <span class="mastered-badge" id="masteredBadge" style="display:none;">✓ 已掌握</span>
+      </div>
+
+      <p class="learn-description" id="description">-</p>
+
+      <h2 class="learn-examples-title">📝 实际案例</h2>
+      <div id="examplesContainer">-</div>
+
+      <div class="quiz-section" id="quizSection">
+        <h3 class="quiz-title">🧠 随堂测试</h3>
+        <p class="quiz-question" id="quizQuestion">-</p>
+        <div class="quiz-options" id="quizOptions">-</div>
+      </div>
+    </div>
+
+    <div class="learn-nav">
+      <button class="btn btn-secondary" onclick="prevRoot()">← 上一个</button>
+      <button class="btn btn-secondary" onclick="nextRoot()">下一个 →</button>
+    </div>
+  </div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    let currentIndex = 0;
+
+    function loadRoot(index) {
+      if (index < 0 || index >= WordRoots.length) return;
+      currentIndex = index;
+      const root = WordRoots[index];
+
+      document.getElementById('rootName').textContent = root.root;
+      document.getElementById('rootMeaning').textContent = root.meaning;
+      document.getElementById('rootOrigin').textContent = root.origin;
+      document.getElementById('description').textContent = root.description;
+
+      // Progress
+      document.getElementById('progressText').textContent = (index + 1) + ' / ' + WordRoots.length;
+      document.getElementById('progressFill').style.width = ((index + 1) / WordRoots.length * 100) + '%';
+
+      // Mastered badge
+      const isMastered = StorageManager.isMastered(root.id);
+      document.getElementById('masteredBadge').style.display = isMastered ? 'inline-block' : 'none';
+      document.getElementById('masterBtn').textContent = isMastered ? '取消已掌握' : '标记已掌握';
+
+      // Examples
+      const examplesContainer = document.getElementById('examplesContainer');
+      examplesContainer.innerHTML = '';
+      root.examples.forEach(function(ex) {
+        const div = document.createElement('div');
+        div.className = 'learn-example';
+        div.innerHTML =
+          '<div class="learn-example-word">' + ex.word + '</div>' +
+          '<div class="learn-example-meaning">' + ex.meaning + '</div>' +
+          '<div class="learn-example-explanation">' + ex.explanation + '</div>';
+        examplesContainer.appendChild(div);
+      });
+
+      // Quiz
+      renderQuiz(root.quiz);
+
+      StorageManager.updateProgress(index);
+
+      // Update nav buttons
+      document.getElementById('prevBtn').disabled = index === 0;
+      document.getElementById('nextBtn').disabled = index === WordRoots.length - 1;
+    }
+
+    function renderQuiz(quiz) {
+      document.getElementById('quizQuestion').textContent = quiz.question;
+      const optionsContainer = document.getElementById('quizOptions');
+      optionsContainer.innerHTML = '';
+      quiz.options.forEach(function(option, index) {
+        var btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = option;
+        btn.onclick = function() { checkAnswer(index, quiz.correctAnswer); };
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, correct) {
+      var options = document.querySelectorAll('.quiz-option');
+      options.forEach(function(btn, idx) {
+        btn.disabled = true;
+        if (idx === correct) {
+          btn.classList.add('correct');
+        } else if (idx === selected && selected !== correct) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (selected === correct) {
+        setTimeout(function() { showFeedback('✓ 回答正确！', true); }, 300);
+      } else {
+        setTimeout(function() {
+          showFeedback('✗ 错误，正确答案是：' + WordRoots[currentIndex].quiz.options[correct], false);
+        }, 300);
+      }
+    }
+
+    function prevRoot() {
+      if (currentIndex > 0) loadRoot(currentIndex - 1);
+    }
+
+    function nextRoot() {
+      if (currentIndex < WordRoots.length - 1) loadRoot(currentIndex + 1);
+    }
+
+    function toggleMaster() {
+      var root = WordRoots[currentIndex];
+      if (StorageManager.isMastered(root.id)) {
+        StorageManager.unmarkRoot(root.id);
+        showFeedback('已取消掌握标记', false);
+      } else {
+        StorageManager.markRootAsMastered(root.id);
+        showFeedback('✓ 已标记为掌握', true);
+      }
+      loadRoot(currentIndex);
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') prevRoot();
+      if (e.key === 'ArrowRight') nextRoot();
+    });
+
+    // Load saved progress
+    var savedProgress = StorageManager.getProgress();
+    loadRoot(savedProgress.currentRootIndex || 0);
+  </script>
+</body>
+</html>

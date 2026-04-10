@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oxidation-workshop.vercel.app/sitemap.xml

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>概念详情 - 高级氧化效果评价工坊</title>
+  <meta name="description" content="查看高级氧化效果评价核心概念的详细信息和案例">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://oxidation-workshop.vercel.app/root-detail.html">
+  <meta property="og:title" content="概念详情 - 高级氧化效果评价工坊">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="氧化效果评价">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">⚗️ 氧化效果评价</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link active">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="detail-container">
+    <a href="learn.html" style="color:var(--color-text-secondary);margin-bottom:var(--space-lg);display:inline-block;">← 返回学习</a>
+
+    <div class="detail-header">
+      <h1 class="detail-name" id="detailName">-</h1>
+      <p class="detail-meaning" id="detailMeaning">-</p>
+      <div class="root-card-footer">
+        <span class="root-origin" id="detailOrigin">-</span>
+        <span class="mastered-badge" id="detailMastered" style="display:none;">✓ 已掌握</span>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h2 class="detail-section-title">📖 详细说明</h2>
+      <p class="detail-description" id="detailDescription">-</p>
+    </div>
+
+    <div class="detail-section">
+      <h2 class="detail-section-title">📝 实际案例</h2>
+      <div id="detailExamples">-</div>
+    </div>
+
+    <div class="detail-section">
+      <h2 class="detail-section-title">🧠 随堂测试</h2>
+      <div class="quiz-section">
+        <p class="quiz-question" id="detailQuizQuestion">-</p>
+        <div class="quiz-options" id="detailQuizOptions">-</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:var(--space-md);margin-top:var(--space-2xl);">
+      <a href="learn.html" class="btn btn-primary">开始学习</a>
+      <button class="btn btn-secondary" id="detailMasterBtn" onclick="toggleMaster()">标记已掌握</button>
+    </div>
+  </div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    var currentRoot = null;
+
+    function getQueryParam(name) {
+      var params = new URLSearchParams(window.location.search);
+      return params.get(name);
+    }
+
+    function loadDetail() {
+      var id = parseInt(getQueryParam('id'));
+      if (!id) {
+        console.warn('No id provided, redirecting to index');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      var root = null;
+      for (var i = 0; i < WordRoots.length; i++) {
+        if (WordRoots[i].id === id) { root = WordRoots[i]; break; }
+      }
+
+      if (!root) {
+        console.warn('Root not found, redirecting to index');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      currentRoot = root;
+      document.title = root.root + ' - 高级氧化效果评价工坊';
+
+      document.getElementById('detailName').textContent = root.root;
+      document.getElementById('detailMeaning').textContent = root.meaning;
+      document.getElementById('detailOrigin').textContent = root.origin;
+      document.getElementById('detailDescription').textContent = root.description;
+
+      var isMastered = StorageManager.isMastered(root.id);
+      document.getElementById('detailMastered').style.display = isMastered ? 'inline-block' : 'none';
+      document.getElementById('detailMasterBtn').textContent = isMastered ? '取消已掌握' : '标记已掌握';
+
+      var examplesHtml = '';
+      root.examples.forEach(function(ex) {
+        examplesHtml += '<div class="learn-example">' +
+          '<div class="learn-example-word">' + ex.word + '</div>' +
+          '<div class="learn-example-meaning">' + ex.meaning + '</div>' +
+          '<div class="learn-example-explanation">' + ex.explanation + '</div>' +
+          '</div>';
+      });
+      document.getElementById('detailExamples').innerHTML = examplesHtml;
+
+      document.getElementById('detailQuizQuestion').textContent = root.quiz.question;
+      var optionsContainer = document.getElementById('detailQuizOptions');
+      optionsContainer.innerHTML = '';
+      root.quiz.options.forEach(function(option, index) {
+        var btn = document.createElement('button');
+        btn.className = 'quiz-option';
+        btn.textContent = option;
+        btn.onclick = function() { checkAnswer(index, root.quiz.correctAnswer); };
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, correct) {
+      var options = document.querySelectorAll('.quiz-option');
+      options.forEach(function(btn, idx) {
+        btn.disabled = true;
+        if (idx === correct) {
+          btn.classList.add('correct');
+        } else if (idx === selected && selected !== correct) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (selected === correct) {
+        setTimeout(function() { showFeedback('✓ 回答正确！', true); }, 300);
+      } else {
+        setTimeout(function() {
+          showFeedback('✗ 错误，正确答案是：' + currentRoot.quiz.options[correct], false);
+        }, 300);
+      }
+    }
+
+    function toggleMaster() {
+      if (!currentRoot) return;
+      if (StorageManager.isMastered(currentRoot.id)) {
+        StorageManager.unmarkRoot(currentRoot.id);
+        showFeedback('已取消掌握标记', false);
+      } else {
+        StorageManager.markRootAsMastered(currentRoot.id);
+        showFeedback('✓ 已标记为掌握', true);
+      }
+      loadDetail();
+    }
+
+    loadDetail();
+  </script>
+</body>
+</html>

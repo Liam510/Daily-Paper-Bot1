@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学习进度 - 高级氧化效果评价工坊</title>
+  <meta name="description" content="查看高级氧化效果评价学习进度和已掌握概念">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://oxidation-workshop.vercel.app/progress.html">
+  <meta property="og:title" content="学习进度 - 高级氧化效果评价工坊">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oxidation-workshop.vercel.app/progress.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="氧化效果评价">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">⚗️ 氧化效果评价</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link active">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="progress-container">
+    <div class="page-header" style="padding-bottom:var(--space-lg);border-bottom:none;">
+      <h1 class="page-title">学习进度</h1>
+    </div>
+
+    <div class="progress-overview">
+      <div class="progress-percentage" id="progressPercentage">0%</div>
+      <div class="progress-label">总体掌握进度</div>
+      <div class="progress-bar-container" style="margin-top:var(--space-xl);">
+        <div class="progress-bar-fill" id="progressBarFill" style="width:0%"></div>
+      </div>
+      <div class="progress-stats">
+        <div class="progress-stat">
+          <div class="progress-stat-value" id="masteredCount">0</div>
+          <div class="progress-stat-label">已掌握</div>
+        </div>
+        <div class="progress-stat">
+          <div class="progress-stat-value" id="totalCount">16</div>
+          <div class="progress-stat-label">总概念</div>
+        </div>
+        <div class="progress-stat">
+          <div class="progress-stat-value" id="remainingCount">16</div>
+          <div class="progress-stat-label">剩余</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mastered-list" id="masteredListSection" style="display:none;">
+      <h2 class="mastered-list-title">✓ 已掌握的概念</h2>
+      <div id="masteredItems"></div>
+    </div>
+
+    <div style="text-align:center;margin-top:var(--space-2xl);">
+      <button class="btn btn-secondary" onclick="resetProgress()" style="color:var(--color-error);border-color:var(--color-error);">重置所有进度</button>
+    </div>
+  </div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    function loadProgress() {
+      var progress = StorageManager.getProgress();
+      var masteredCount = progress.masteredRoots.length;
+      var totalCount = WordRoots.length;
+      var percentage = totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
+
+      document.getElementById('progressPercentage').textContent = percentage + '%';
+      document.getElementById('progressBarFill').style.width = percentage + '%';
+      document.getElementById('masteredCount').textContent = masteredCount;
+      document.getElementById('totalCount').textContent = totalCount;
+      document.getElementById('remainingCount').textContent = totalCount - masteredCount;
+
+      var masteredListSection = document.getElementById('masteredListSection');
+      var masteredItems = document.getElementById('masteredItems');
+
+      if (masteredCount > 0) {
+        masteredListSection.style.display = 'block';
+        masteredItems.innerHTML = '';
+
+        var masteredIds = progress.masteredRoots;
+        masteredIds.forEach(function(id) {
+          var root = null;
+          for (var i = 0; i < WordRoots.length; i++) {
+            if (WordRoots[i].id === id) { root = WordRoots[i]; break; }
+          }
+          if (!root) return;
+
+          var item = document.createElement('div');
+          item.className = 'mastered-item';
+          item.onclick = function() {
+            StorageManager.updateProgress(WordRoots.indexOf(root));
+            window.location.href = 'root-detail.html?id=' + root.id;
+          };
+
+          var nameSpan = document.createElement('span');
+          nameSpan.className = 'mastered-item-name';
+          nameSpan.textContent = root.root;
+
+          var meaningSpan = document.createElement('span');
+          meaningSpan.style.color = 'var(--color-text-secondary)';
+          meaningSpan.style.fontSize = '0.875rem';
+          meaningSpan.textContent = root.meaning;
+
+          item.appendChild(nameSpan);
+          item.appendChild(meaningSpan);
+          masteredItems.appendChild(item);
+        });
+      } else {
+        masteredListSection.style.display = 'none';
+      }
+    }
+
+    function resetProgress() {
+      if (confirm('确定要删除所有学习进度吗？此操作无法撤销。')) {
+        StorageManager.resetProgress();
+        showFeedback('✓ 进度已重置', true);
+        loadProgress();
+      }
+    }
+
+    loadProgress();
+  </script>
+</body>
+</html>

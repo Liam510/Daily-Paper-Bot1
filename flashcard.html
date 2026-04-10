@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闪卡 - 高级氧化效果评价工坊</title>
+  <meta name="description" content="翻转记忆，键盘快捷键支持，随时检验高级氧化效果评价学习效果">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://oxidation-workshop.vercel.app/flashcard.html">
+  <meta property="og:title" content="闪卡 - 高级氧化效果评价工坊">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://oxidation-workshop.vercel.app/flashcard.html">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚗️</text></svg>">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#FBBF24">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="氧化效果评价">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/minimal.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand">⚗️ 氧化效果评价</a>
+      <div class="nav-links">
+        <a href="learn.html" class="nav-link">学习</a>
+        <a href="flashcard.html" class="nav-link active">闪卡</a>
+        <a href="roots.html" class="nav-link">索引</a>
+        <a href="progress.html" class="nav-link">进度</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="flashcard-page">
+    <div class="flashcard-progress" id="flashcardProgress">1 / 16</div>
+
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <!-- Front -->
+        <div class="flashcard-face flashcard-front">
+          <div class="flashcard-root" id="frontRoot">-</div>
+          <div class="flashcard-meaning" id="frontMeaning">-</div>
+          <div class="flashcard-origin" id="frontOrigin">-</div>
+        </div>
+        <!-- Back -->
+        <div class="flashcard-face flashcard-back">
+          <div class="flashcard-root" id="backRoot">-</div>
+          <div class="flashcard-meaning" id="backMeaning" style="margin-bottom:var(--space-lg);">-</div>
+          <div id="backExamples" style="text-align:left;width:100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="flashcard-hint">点击卡片或按空格键翻转 ← → 切换</p>
+
+    <div class="flashcard-nav">
+      <button class="flashcard-nav-btn" onclick="prevCard()">← 上一个</button>
+      <button class="flashcard-master-btn" id="masterBtn" onclick="toggleMaster()">标记已掌握</button>
+      <button class="flashcard-nav-btn" onclick="nextCard()">下一个 →</button>
+    </div>
+  </div>
+
+  <script src="js/wordData.js"></script>
+  <script src="js/siteConfig.js"></script>
+  <script src="js/storage.js"></script>
+  <script>
+    var currentCardIndex = 0;
+    var isFlipped = false;
+
+    function flipCard() {
+      var card = document.getElementById('flashcard');
+      isFlipped = !isFlipped;
+      if (isFlipped) {
+        card.classList.add('flipped');
+      } else {
+        card.classList.remove('flipped');
+      }
+    }
+
+    function loadCard(index) {
+      if (index < 0 || index >= WordRoots.length) return;
+      currentCardIndex = index;
+      isFlipped = false;
+      document.getElementById('flashcard').classList.remove('flipped');
+
+      var root = WordRoots[index];
+      document.getElementById('frontRoot').textContent = root.root;
+      document.getElementById('frontMeaning').textContent = root.meaning;
+      document.getElementById('frontOrigin').textContent = root.origin;
+      document.getElementById('backRoot').textContent = root.root;
+      document.getElementById('backMeaning').textContent = root.description;
+
+      var examplesHtml = '';
+      root.examples.slice(0, 2).forEach(function(ex) {
+        examplesHtml += '<div style="background:var(--color-bg-secondary);border-radius:8px;padding:12px;margin-bottom:8px;border-left:3px solid var(--color-accent);">' +
+          '<div style="font-weight:600;margin-bottom:4px;">' + ex.word + '</div>' +
+          '<div style="font-size:0.875rem;color:var(--color-text-secondary);">' + ex.explanation.substring(0, 80) + '...</div>' +
+          '</div>';
+      });
+      document.getElementById('backExamples').innerHTML = examplesHtml;
+
+      document.getElementById('flashcardProgress').textContent = (index + 1) + ' / ' + WordRoots.length;
+
+      var isMastered = StorageManager.isMastered(root.id);
+      document.getElementById('masterBtn').textContent = isMastered ? '取消已掌握' : '标记已掌握';
+    }
+
+    function prevCard() {
+      if (currentCardIndex > 0) loadCard(currentCardIndex - 1);
+    }
+
+    function nextCard() {
+      if (currentCardIndex < WordRoots.length - 1) loadCard(currentCardIndex + 1);
+    }
+
+    function toggleMaster() {
+      var root = WordRoots[currentCardIndex];
+      if (StorageManager.isMastered(root.id)) {
+        StorageManager.unmarkRoot(root.id);
+        showFeedback('已取消掌握标记', false);
+      } else {
+        StorageManager.markRootAsMastered(root.id);
+        showFeedback('✓ 已标记为掌握', true);
+      }
+      loadCard(currentCardIndex);
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowLeft') prevCard();
+      if (e.key === 'ArrowRight') nextCard();
+      if (e.key === ' ') { e.preventDefault(); flipCard(); }
+    });
+
+    loadCard(0);
+  </script>
+</body>
+</html>
